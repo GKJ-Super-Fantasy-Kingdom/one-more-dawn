@@ -73,6 +73,17 @@ try {
     $null = Method $boss GetBoss 'SuperFantasyKingdom.Boss' @($integer)
     $null = Method $boss OnDayStart $void @($integer)
     $null = Method $boss SpawnBoss $void @($integer)
+    $bossEnd = Method $boss End $void
+    $null = Site $bossEnd {
+        $_.Operand -is [Mono.Cecil.GenericInstanceMethod] -and
+        $_.Operand.DeclaringType.FullName -eq 'UnityEngine.Object' -and
+        $_.Operand.Name -eq 'Instantiate' -and
+        $_.Operand.GenericArguments[0].FullName -eq 'SuperFantasyKingdom.Clickable.DropBossChest'
+    }
+    $bossChest = 'SuperFantasyKingdom.Clickable.DropBossChest'
+    $null = Method $bossChest PreparePool $void
+    $null = Method $bossChest GetAmountOfUnits $integer
+    $null = Method $bossChest AfterDialogue $void @($boolean)
     foreach ($name in 'BossSpawned', 'BossDeath', 'BossDeathAfter') {
         $null = Method $combat $name $void @('SuperFantasyKingdom.Boss')
     }

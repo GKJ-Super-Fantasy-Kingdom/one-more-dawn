@@ -34,6 +34,7 @@ namespace OneMoreDawn
                     return;
                 }
                 Native.Bind();
+                BossChests.Bind();
                 Log = Logger;
                 patches = new Harmony(Id);
                 patches.PatchAll(typeof(Plugin).Assembly);
