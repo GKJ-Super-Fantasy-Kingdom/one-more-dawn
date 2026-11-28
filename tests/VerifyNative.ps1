@@ -90,6 +90,8 @@ try {
     $null = Method $oracle OnSetData $void @('System.Collections.Generic.List`1<System.Int32>', $boolean)
     $null = Method 'SuperFantasyKingdom.UI.UICalendar' OnEnable $void
     $null = Method 'SuperFantasyKingdom.UI.UIDaytimeClock' OnSunsetStart $void @($integer)
+    $null = Method 'SuperFantasyKingdom.UI.UIDaytimeClockDayX' OnDayStart $void @($integer)
+    $null = Method 'SuperFantasyKingdom.UI.UIDaytimeClockDayX' Update $void
     $null = Method 'SuperFantasyKingdom.UI.UIDeathCaption' OnGameOver $void
     $null = Method 'SuperFantasyKingdom.SaveManager' Save $void @('System.String', 'System.String', $boolean)
     $null = Method 'SuperFantasyKingdom.Tavern.TavernSaveManager' Save $void

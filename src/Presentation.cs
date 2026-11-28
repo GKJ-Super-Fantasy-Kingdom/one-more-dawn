@@ -26,6 +26,33 @@ namespace OneMoreDawn
             ___castle.gameObject.SetActive(true);
         }
 
+        [HarmonyPatch(typeof(UIDaytimeClockDayX), "OnDayStart", typeof(int))]
+        [HarmonyPrefix]
+        private static bool KeepFinaleTimerOnDay29(int __0, ref float ___m_Counter, TextMeshProUGUI ___counter)
+        {
+            if (!ExtendedDay.Later(__0))
+                return true;
+            StopFinaleTimer(ref ___m_Counter, ___counter);
+            return false;
+        }
+
+        [HarmonyPatch(typeof(UIDaytimeClockDayX), "Update", new Type[0])]
+        [HarmonyPrefix]
+        private static bool StopFinaleTimerAfterBoss(ref float ___m_Counter, TextMeshProUGUI ___counter)
+        {
+            if (!ExtendedDay.Stopped)
+                return true;
+            StopFinaleTimer(ref ___m_Counter, ___counter);
+            return false;
+        }
+
+        private static void StopFinaleTimer(ref float remaining, TextMeshProUGUI counter)
+        {
+            remaining = -1f;
+            if (counter.gameObject.activeSelf)
+                counter.gameObject.SetActive(false);
+        }
+
         [HarmonyPatch(typeof(UICalendar), "OnEnable", new Type[0])]
         [HarmonyPostfix]
         [HarmonyAfter("sfk.visitorcalendar")]
