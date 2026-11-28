@@ -100,6 +100,7 @@ try {
     $null = Site $oracleLoad { $_.Operand.Name -eq 'CurrentWeek' }
     $null = Method $oracle OnSetData $void @('System.Collections.Generic.List`1<System.Int32>', $boolean)
     $null = Method 'SuperFantasyKingdom.UI.UICalendar' OnEnable $void
+    $null = Method 'SuperFantasyKingdom.UI.UICalendar' OnEnterDay $void @($integer)
     $null = Method 'SuperFantasyKingdom.UI.UIDaytimeClock' OnSunsetStart $void @($integer)
     $null = Method 'SuperFantasyKingdom.UI.UIDaytimeClockDayX' OnDayStart $void @($integer)
     $null = Method 'SuperFantasyKingdom.UI.UIDaytimeClockDayX' Update $void

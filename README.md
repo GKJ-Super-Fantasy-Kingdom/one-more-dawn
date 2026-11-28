@@ -8,7 +8,7 @@ Ordinary waves start from the native Day 27 base quota of 430. Each ordinary day
 
 Every seventh day is a boss day. Days 35–56 have two bosses, Days 63–84 have three, and Day 91 starts the four-boss block. The count grows by one every 28 days. Weeklies rotate through the four regular boss tiers and use the native intro, death, and chest flow for each boss. Clear the current boss's enemies and collect its chest to bring on the next boss.
 
-The clock shows the actual day. The calendar keeps its original grid and adds today's day and the next weekly boss count to its cycle line. Challenge endings and the normal finale for runs without a spawned Ultimate Boss use the game's own rules.
+The clock shows the actual day. From Day 30, opening the calendar shows the 28-day block that contains today and highlights today's date. On Day 31, for example, the grid shows Days 29–56. Weekly boss days are marked in red when they aren't the highlighted date. Challenge endings and the normal finale for runs without a spawned Ultimate Boss use the game's own rules.
 
 ## Save and Continue
 
@@ -16,4 +16,4 @@ Use the game's normal tavern and dawn checkpoints with the mod enabled. The chec
 
 ## Compatibility
 
-Built for Super Fantasy Kingdom 0.8.070, Steam build 26958097. Beyond Day 29, Nights of Terror can add its separate midnight group on ordinary days. Mini-Boss Waves retains its original campaign schedule. Visitor Calendar can show its original visitor grid alongside the extended date summary.
+Built for Super Fantasy Kingdom 0.8.070, Steam build 26958097. Beyond Day 29, Nights of Terror can add its separate midnight group on ordinary days. Mini-Boss Waves retains its original campaign schedule. Visitor Calendar 0.1.4 can show and inspect appointments on their actual dates in the extended grid.

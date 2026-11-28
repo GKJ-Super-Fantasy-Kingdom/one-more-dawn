@@ -12,7 +12,8 @@ using UnityEngine;
 
 namespace OneMoreDawn
 {
-    [BepInPlugin(Id, "One More Dawn", "0.1.0")]
+    [BepInPlugin(Id, "One More Dawn", "0.1.1")]
+    [BepInDependency("sfk.visitorcalendar", BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class Plugin : BaseUnityPlugin
     {
         internal const string Id = "gkj.onemoredawn";
@@ -38,6 +39,7 @@ namespace OneMoreDawn
                 Log = Logger;
                 patches = new Harmony(Id);
                 patches.PatchAll(typeof(Plugin).Assembly);
+                Calendar.BindVisitorCalendar(patches);
                 Logger.LogInfo($"One More Dawn active on {Build}.");
             }
             catch (Exception error)

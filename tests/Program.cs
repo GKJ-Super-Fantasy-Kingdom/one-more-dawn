@@ -7,6 +7,19 @@ static void Equal<T>(T expected, T actual)
         throw new InvalidOperationException($"Expected {expected}, got {actual}.");
 }
 
+Equal(29, CalendarPage.FirstDay(30));
+Equal(29, CalendarPage.FirstDay(31));
+Equal(29, CalendarPage.FirstDay(56));
+Equal(57, CalendarPage.FirstDay(57));
+Equal(85, CalendarPage.FirstDay(91));
+Equal(31, CalendarPage.DayForCell(31, 3));
+Equal(35, CalendarPage.DayForCell(31, 7));
+Equal(56, CalendarPage.DayForCell(56, 28));
+Equal(0, CalendarPage.DayForCell(31, 29));
+Equal(0, CalendarPage.DayForCell(31, 0));
+int finalCell = (int.MaxValue - 1) % CalendarPage.Length + 1;
+Equal(int.MaxValue, CalendarPage.DayForCell(int.MaxValue, finalCell));
+Equal(0, CalendarPage.DayForCell(int.MaxValue, finalCell + 1));
 Equal(0, Progression.WeeklyBosses(28));
 Equal(0, Progression.WeeklyBosses(29));
 Equal(438, Progression.WaveMinimum(30, 430));

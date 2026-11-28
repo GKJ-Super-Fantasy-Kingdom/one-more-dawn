@@ -16,7 +16,9 @@ The mod stores no extra persistent fields. Native `GameManager.DayEnd` invokes `
 
 ## Optional mods
 
-Nights of Terror reads the native ordinary quota at dusk and reserves its own midnight group. The two mods' clearance checks can both run in the evening. Weekly boss days and Day 29 are outside its midnight schedule. Mini-Boss Waves keeps Day 29 and the original pre-boss days eligible and has no hook on the weekly boss spawner. Visitor Calendar keeps its original 29-day grid. The extended day summary is applied after its binder, and the standard numeric day button is available on extended dates.
+Nights of Terror reads the native ordinary quota at dusk and reserves its own midnight group. The two mods' clearance checks can both run in the evening. Weekly boss days and Day 29 are outside its midnight schedule. Mini-Boss Waves keeps Day 29 and the original pre-boss days eligible and has no hook on the weekly boss spawner.
+
+From Day 30, the native calendar's 28 regular cells use the block containing the current day. The base calendar renders that block with the current date selected. Native hover events receive a cell number and the mod maps it to the displayed date. When Visitor Calendar 0.1.4 is present, the same mapping applies as it binds each cell, so it uses absolute dates for appointments, details, and focus. Day 29 still uses the native Day X cell when played.
 
 ## Local checks
 

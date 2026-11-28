@@ -7,7 +7,6 @@ using SuperFantasyKingdom.Clickable;
 using SuperFantasyKingdom.UI;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Localization;
 using UnityEngine.UI;
 
 namespace OneMoreDawn
@@ -51,23 +50,6 @@ namespace OneMoreDawn
             remaining = -1f;
             if (counter.gameObject.activeSelf)
                 counter.gameObject.SetActive(false);
-        }
-
-        [HarmonyPatch(typeof(UICalendar), "OnEnable", new Type[0])]
-        [HarmonyPostfix]
-        [HarmonyAfter("sfk.visitorcalendar")]
-        private static void ExtendedCalendar(TextMeshProUGUI ___textCycle, GameObject ___lastDay,
-            LocalizedString ___stringDayX, LocalizedString ___stringBoss)
-        {
-            int day = ExtendedDay.Today;
-            if (!ExtendedDay.Later(day))
-                return;
-
-            long bossDay = (long)day + (7 - day % 7) % 7;
-            int bosses = 1 + (int)((bossDay - 1) / 28);
-            ___textCycle.text += $"  ·  {___stringDayX.GetLocalizedString(day.ToString())}" +
-                $"  ·  {___stringBoss.GetLocalizedString()} ×{bosses} ({___stringDayX.GetLocalizedString(bossDay.ToString())})";
-            ___lastDay.transform.GetChild(0).Find("Day").GetComponent<TextMeshProUGUI>().color = Color.white;
         }
 
         [HarmonyPatch(typeof(UIDeathCaption), "OnGameOver", new Type[0])]
