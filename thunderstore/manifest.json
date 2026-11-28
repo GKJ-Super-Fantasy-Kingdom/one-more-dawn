@@ -1,0 +1,7 @@
+{
+  "name": "OneMoreDawn",
+  "version_number": "0.1.0",
+  "website_url": "",
+  "description": "Defeat the Ultimate Boss, survive the final horde, and keep playing past Day 29 with growing waves and weekly boss gauntlets.",
+  "dependencies": ["BepInEx-BepInExPack-5.4.2305", "BepInEx-HideManagerGameObject_Config-5.4.2304"]
+}
