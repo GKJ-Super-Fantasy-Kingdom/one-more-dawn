@@ -186,6 +186,11 @@ foreach ($kingdom in [SuperFantasyKingdom.Races]::Human, [SuperFantasyKingdom.Ra
     Require ((Invoke-Patch Waves StopOrdinarySpawner @($spawner))) 'The living boss must allow the final horde.'
     Require ((Invoke-Patch Bosses StopFinaleOrReserveChest @($ultimate))) 'The first final boss death must reach native processing.'
     Require ($spawner.GetMonstersToSpawn() -eq 0 -and $combat.CurrentMonstersAmount() -eq 1) 'The stop hook must zero the quota and preserve the living registry.'
+    Require ((Invoke-Patch Settlement ClaimSettlement @([SuperFantasyKingdom.GameState]::Lose))) 'The extended finale must preserve a genuine defeat.'
+    Require (!(Invoke-Patch Settlement ClaimSettlement @([SuperFantasyKingdom.GameState]::Win))) 'Native victory cannot terminate the active extension.'
+    $bossSpawner = Fixture ([SuperFantasyKingdom.Spawner.BossSpawner])
+    NativeField $bossSpawner m_BossDead $true
+    Require (!(Invoke-Patch Settlement CountsAsFinaleWin @($bossSpawner))) 'A defeat after the Ultimate Boss died must not count as a native win.'
     Require (!(Invoke-Patch Waves StopOrdinarySpawner @($spawner))) 'The fixed tick must stay stopped.'
     Require (!(Invoke-Patch Bosses StopFinaleOrReserveChest @($ultimate))) 'Duplicate death entered native processing.'
     Require ((Invoke-Patch Settlement DayThatHoldsTheClock) -eq 29) 'Day 29 was released before rewards.'
