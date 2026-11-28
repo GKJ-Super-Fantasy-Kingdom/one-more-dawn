@@ -115,9 +115,12 @@ namespace OneMoreDawn
         [HarmonyPatch(typeof(UICalendar), nameof(UICalendar.OnEnterDay), typeof(int))]
         [HarmonyPrefix]
         [HarmonyAfter(VisitorId)]
-        private static bool ShowExtendedTooltip(int __0, Transform ___calendarDays,
+        private static bool ShowExtendedTooltip(bool __runOriginal, int __0, Transform ___calendarDays,
             LocalizedString ___stringDayX, LocalizedString ___stringBoss)
         {
+            if (!__runOriginal)
+                return false;
+
             int today = ExtendedDay.Today;
             if (!ExtendedDay.Later(today))
                 return true;
