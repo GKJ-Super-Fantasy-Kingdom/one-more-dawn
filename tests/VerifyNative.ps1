@@ -142,6 +142,11 @@ $world = Fixture ([SuperFantasyKingdom.WorldManager])
 [SuperFantasyKingdom.WorldManager]::Instance = $world
 $gameManager = Fixture ([SuperFantasyKingdom.GameManager])
 [SuperFantasyKingdom.GameManager]::Instance = $gameManager
+NativeField $gameManager m_IsGameRunning $true
+$city = Fixture ([SuperFantasyKingdom.CityManager])
+[SuperFantasyKingdom.CityManager]::Instance = $city
+NativeField $city m_Tavern (Fixture ([SuperFantasyKingdom.Buildings.BuildingTavern]))
+[SuperFantasyKingdom.Spawner.ProvokedSpawner]::Instance = Fixture ([SuperFantasyKingdom.Spawner.ProvokedSpawner])
 $clock = Fixture ([SuperFantasyKingdom.DaytimeManager])
 [SuperFantasyKingdom.DaytimeManager]::Instance = $clock
 $spawner = Fixture ([SuperFantasyKingdom.Spawner.MonsterSpawner])
@@ -152,6 +157,7 @@ NativeField $combat m_Monsters ([Collections.Generic.List[SuperFantasyKingdom.Mo
 
 foreach ($kingdom in [SuperFantasyKingdom.Races]::Human, [SuperFantasyKingdom.Races]::Undead) {
     NativeField $race race $kingdom
+    NativeField $combat m_IsCombatOver $false
     $clock = Fixture ([SuperFantasyKingdom.DaytimeManager])
     [SuperFantasyKingdom.DaytimeManager]::Instance = $clock
     NativeField $clock m_CurrentDay 28
@@ -181,13 +187,23 @@ foreach ($kingdom in [SuperFantasyKingdom.Races]::Human, [SuperFantasyKingdom.Ra
     Require (!(Invoke-Patch Waves StopOrdinarySpawner @($spawner))) 'The fixed tick must stay stopped.'
     Require (!(Invoke-Patch Bosses StopFinaleOrReserveChest @($ultimate))) 'Duplicate death entered native processing.'
     Require ((Invoke-Patch Settlement DayThatHoldsTheClock) -eq 29) 'Day 29 was released before rewards.'
+    Require ((Invoke-Patch Settlement BeforeCombatEnd @(0)) -eq 1) 'Pending boss rewards must block combat clearance.'
+    Require (!(Invoke-Patch Settlement AllowTavernRequest)) 'A direct End Day request ignored the pending boss rewards.'
     Invoke-Patch Bosses FinishRewardPath @($ultimate)
     Require ((Invoke-Patch Settlement DayThatHoldsTheClock) -eq -1) 'The native Day 29 overtime check was not released.'
     Require (!(Invoke-Patch Bosses StopFinaleOrReserveChest @($ultimate))) 'Completed boss accepted another death notification.'
     $limit = @($clock, 29)
     Invoke-Patch Settlement AllowCheckpointDay $limit
     Require ($limit[1] -eq [int]::MaxValue) 'The Day 29 tavern handoff still hits the native limit.'
+    Require (!(Invoke-Patch Settlement AllowTavernRequest)) 'A surviving enemy must block a direct End Day request.'
     $combat.UnregisterMonster($enemy)
+    Require ((Invoke-Patch Settlement BeforeNight @(0)) -eq 1) 'The clock may enter Night only after native CombatEnd.'
+    Require ((Invoke-Patch Settlement ClaimCombatEnd)) 'The completed final horde must allow native CombatEnd.'
+    Require (!(Invoke-Patch Settlement ClaimCombatEnd)) 'A duplicate CombatEnd passed the reward gate.'
+    NativeField $combat m_IsCombatOver $true
+    Require ((Invoke-Patch Settlement BeforeNight @(0)) -eq 0) 'CombatEnd did not release the Night phase.'
+    Require ((Invoke-Patch Settlement ClaimSettlement @([SuperFantasyKingdom.GameState]::Survived))) 'The completed final horde must settle normally.'
+    Require (!(Invoke-Patch Settlement ClaimSettlement @([SuperFantasyKingdom.GameState]::Survived))) 'A repeated Survived request could save twice.'
 
     $clock = Fixture ([SuperFantasyKingdom.DaytimeManager])
     [SuperFantasyKingdom.DaytimeManager]::Instance = $clock
