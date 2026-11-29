@@ -1,8 +1,10 @@
 param(
-    [string]$GameDir = 'D:/SteamLibrary/steamapps/common/Super Fantasy Kingdom',
-    [string]$ProfileDir = 'D:/SFK-QA/profiles/portfolio/0.8.070'
+    [string]$GameDir = $env:GameDir,
+    [string]$ProfileDir = $env:ProfileDir
 )
 $ErrorActionPreference = 'Stop'
+if (!$GameDir) { throw 'Set GameDir or pass -GameDir to select the Super Fantasy Kingdom installation.' }
+if (!$ProfileDir) { throw 'Set ProfileDir or pass -ProfileDir to select the BepInEx profile root.' }
 $assembly = Join-Path $GameDir 'Super Fantasy Kingdom_Data/Managed/Assembly-CSharp.dll'
 $expected = 'B17E8A5530632393B24F582350366ED55475F34FFB197B0B394EA179480354C5'
 if ((Get-FileHash -LiteralPath $assembly).Hash -ne $expected) {
@@ -72,7 +74,8 @@ try {
 
     $null = Method $boss GetBoss 'SuperFantasyKingdom.Boss' @($integer)
     $null = Method $boss OnDayStart $void @($integer)
-    $null = Method $boss SpawnBoss $void @($integer)
+    $bossSpawn = Method $boss SpawnBoss $void @($integer)
+    $null = Site $bossSpawn { $_.Operand.FullName -eq 'System.Void SuperFantasyKingdom.Entity::Init(System.Int32,System.Boolean)' }
     $bossEnd = Method $boss End $void
     $null = Site $bossEnd {
         $_.Operand -is [Mono.Cecil.GenericInstanceMethod] -and
@@ -236,6 +239,9 @@ foreach ($kingdom in [SuperFantasyKingdom.Races]::Human, [SuperFantasyKingdom.Ra
     Invoke-Patch Bosses ExtendBossDays $bossDay
     Require $bossDay[1] 'Day 35 must be recognized as a boss day.'
     Require ((Invoke-Patch Waves BaseQuota @(430)) -eq 0) 'A weekly day must reserve zero regular spawns.'
+    $spawnAllowed = @($clock, $false)
+    Invoke-Patch Waves FinishQuotaAfterSunset $spawnAllowed
+    Require (!$spawnAllowed[1]) 'A weekly day without a reinforcement wave must not open the spawner.'
     foreach ($tier in 0, 1) {
         Require ((Invoke-Patch Bosses ReserveWeeklySlot @(35))) 'A scheduled boss slot was not reserved.'
         Require (!(Invoke-Patch Bosses ReserveWeeklySlot @(35))) 'A boss slot can be reserved twice.'
@@ -252,6 +258,61 @@ foreach ($kingdom in [SuperFantasyKingdom.Races]::Human, [SuperFantasyKingdom.Ra
         Require (!$world.HasChestToCollect()) 'Exactly one native chest must release the reservation.'
     }
     Require (!(Invoke-Patch Bosses ReserveWeeklySlot @(35))) 'A completed weekly day scheduled an extra boss.'
+
+    $settings = $mod.GetType('OneMoreDawn.Settings')
+    $settings.GetProperty('BossCountCap', $flags).SetValue($null, 1)
+    $settings.GetProperty('WaveGrowth', $flags).SetValue($null, 4)
+    $settings.GetProperty('WaveGrowthIncrease', $flags).SetValue($null, 2)
+    $settings.GetProperty('WaveGrowthIncreaseInterval', $flags).SetValue($null, 2)
+    $settings.GetProperty('ReinforcementsPercent', $flags).SetValue($null, 50)
+    try {
+        $clock = Fixture ([SuperFantasyKingdom.DaytimeManager])
+        [SuperFantasyKingdom.DaytimeManager]::Instance = $clock
+        NativeField $clock m_CurrentDay 62
+        Require ((Invoke-Patch Waves BaseQuota @(430)) -eq 938) 'The configured growth interval did not reach the ordinary wave.'
+        NativeField $clock m_CurrentDay 63
+        Require ((Invoke-Patch Bosses ReserveWeeklySlot @(63))) 'Configured weekly sequence did not start.'
+        $bossSpawner = Fixture ([SuperFantasyKingdom.Spawner.BossSpawner])
+        [SuperFantasyKingdom.Spawner.BossSpawner]::Instance = $bossSpawner
+        $weekly = Fixture ([SuperFantasyKingdom.Boss])
+        Invoke-Patch Bosses TrackActualBoss @($weekly)
+        $state = Invoke-Patch ExtendedDay Get @($clock)
+        $sequence = $state.GetType().GetField('Bosses', $flags).GetValue($state)
+        $state.GetType().GetField('PreparingBossWave', $flags).SetValue($state, $true)
+        Require ((Invoke-Patch Waves BaseQuota @(430)) -eq 938) 'Reinforcements did not use the projected ordinary wave.'
+        $quota = @([int]938, [int]845, [int]845, [single]40, [single]99)
+        Invoke-Patch Waves SetReinforcementQuota $quota
+        Require (($quota -join ',') -eq '469,423,423,20,0') 'The native reinforcement counters or timer did not scale together.'
+        $state.GetType().GetField('PreparingBossWave', $flags).SetValue($state, $false)
+        Require ((Invoke-Patch Waves BaseQuota @(430)) -eq 0) 'Reinforcements leaked into ordinary weekly quota initialization.'
+
+        Require ($sequence.GetType().GetMethod('TryStartReinforcements', $flags).Invoke($sequence, @($weekly))) 'The active boss could not arm its own wave.'
+        $phase = $clock.GetType().GetField('m_DaytimePhase', $flags).FieldType
+        NativeField $clock m_DaytimePhase ([Enum]::Parse($phase, 'Evening'))
+        NativeField $spawner m_MonstersToSpawn 423
+        $spawnAllowed = @($clock, $false)
+        Invoke-Patch Waves FinishQuotaAfterSunset $spawnAllowed
+        Require $spawnAllowed[1] 'A boss reinforcement wave cannot finish during evening overtime.'
+        NativeField $bossSpawner m_WaitTimer ([single]3)
+        $spawnAllowed = @($clock, $false)
+        Invoke-Patch Waves FinishQuotaAfterSunset $spawnAllowed
+        Require (!$spawnAllowed[1]) 'A native cutscene allowed reinforcement spawns.'
+        NativeField $bossSpawner m_WaitTimer ([single]0)
+        Require ((Invoke-Patch Bosses StopFinaleOrReserveChest @($weekly))) 'Configured boss death did not allow native rewards.'
+        Invoke-Patch Bosses FinishRewardPath @($weekly)
+        $world.OpenedChestToCollect()
+        Require ((Invoke-Patch ExtendedDay Pending @($clock))) 'Unspawned reinforcements must hold the day after the last boss dies.'
+        Require (!(Invoke-Patch Bosses ReserveWeeklySlot @(63))) 'The configured one-boss cap was ignored.'
+        NativeField $spawner m_MonstersToSpawn 0
+        Require (!(Invoke-Patch ExtendedDay Pending @($clock))) 'An exhausted reinforcement wave still holds the day.'
+    }
+    finally {
+        $settings.GetProperty('BossCountCap', $flags).SetValue($null, 0)
+        $settings.GetProperty('WaveGrowth', $flags).SetValue($null, 8)
+        $settings.GetProperty('WaveGrowthIncrease', $flags).SetValue($null, 1)
+        $settings.GetProperty('WaveGrowthIncreaseInterval', $flags).SetValue($null, 1)
+        $settings.GetProperty('ReinforcementsPercent', $flags).SetValue($null, 50)
+    }
 }
 
 NativeField $main m_IsChallenge $true
@@ -261,4 +322,4 @@ Require ($limit[1] -eq 7) 'The authored Challenge day limit must pass through un
 $bossDay = @($clock, $false)
 Invoke-Patch Bosses ExtendBossDays $bossDay
 Require (!$bossDay[1]) 'The extended weekly calendar must leave a Challenge unchanged.'
-'Passed Human and Undead managed patch callbacks, native enemy registry preservation, repeated boss notifications, and Challenge scoping.'
+'Passed Human and Undead managed callbacks, native registry preservation, configured weekly waves and caps, and Challenge scoping.'

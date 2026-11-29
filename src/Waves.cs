@@ -34,7 +34,49 @@ namespace OneMoreDawn
         private static int BaseQuota(int minimum)
         {
             int day = ExtendedDay.Today;
-            return ExtendedDay.Later(day) ? Progression.WaveMinimum(day, minimum) : minimum;
+            if (!ExtendedDay.Later(day))
+                return minimum;
+            int growth = Settings.WaveGrowth;
+            int growthIncrease = Settings.WaveGrowthIncrease;
+            int interval = Settings.WaveGrowthIncreaseInterval;
+            return ExtendedDay.Current?.PreparingBossWave == true
+                ? Progression.ExtendedWaveBase(day, minimum, growth, growthIncrease, interval)
+                : Progression.WaveMinimum(day, minimum, growth, growthIncrease, interval);
+        }
+
+        internal static void StartBossReinforcements(ExtendedDay state)
+        {
+            state.PreparingBossWave = true;
+            try
+            {
+                Native.SetWaveQuota.Invoke(MonsterSpawner.Instance, null);
+            }
+            finally
+            {
+                state.PreparingBossWave = false;
+            }
+        }
+
+        [HarmonyPatch(typeof(MonsterSpawner), "SetMonstersToSpawn", new Type[0])]
+        [HarmonyPostfix]
+        private static void SetReinforcementQuota(ref int ___m_MaxMonstersToSpawn, ref int ___m_MinMonstersToSpawn,
+            ref int ___m_MonstersToSpawn, ref float ___m_SpawnCountdown, ref float ___m_SpawnTimer)
+        {
+            if (ExtendedDay.Current?.PreparingBossWave != true)
+                return;
+
+            int percent = Settings.ReinforcementsPercent;
+            ___m_MaxMonstersToSpawn = Progression.ReinforcementQuota(___m_MaxMonstersToSpawn, percent);
+            ___m_MinMonstersToSpawn = Progression.ReinforcementQuota(___m_MinMonstersToSpawn, percent);
+            ___m_MonstersToSpawn = ___m_MinMonstersToSpawn;
+            ___m_SpawnCountdown *= percent / 100f;
+            ___m_SpawnTimer = 0f;
+        }
+
+        internal static bool HasBossReinforcements(BossSequence<Boss> sequence)
+        {
+            var wave = MonsterSpawner.Instance;
+            return sequence?.ReinforcementsStarted == true && wave != null && wave.GetMonstersToSpawn() > 0;
         }
 
         [HarmonyPatch(typeof(MonsterSpawner), "FixedUpdate", new Type[0])]
@@ -78,9 +120,20 @@ namespace OneMoreDawn
             }
 
             var wave = MonsterSpawner.Instance;
+            if (ExtendedDay.Weekly(day))
+            {
+                if (HasBossReinforcements(ExtendedDay.Current?.Bosses))
+                {
+                    var boss = BossSpawner.Instance;
+                    __result = (__instance.IsSpawnTime() || __instance.IsEvening()) && !GameManager.Instance.IsGameOver() &&
+                        boss != null && !boss.IsInAnimation() && !boss.IsBossDying();
+                }
+                return;
+            }
+
             // The 75 ms native minimum spacing can outlast daylight. Finish
             // the already-budgeted wave in evening overtime using native ticks.
-            if (!__result && ExtendedDay.Later(day) && !ExtendedDay.Weekly(day) && __instance.IsEvening() &&
+            if (!__result && ExtendedDay.Later(day) && __instance.IsEvening() &&
                 wave != null && wave.GetMonstersToSpawn() > 0 && !GameManager.Instance.IsGameOver())
                 __result = true;
         }

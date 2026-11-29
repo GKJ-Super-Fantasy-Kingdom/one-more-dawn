@@ -2,3 +2,10 @@
 **/obj/
 /dist/
 /.qa/
+
+# Local development and generated files
+/.local/
+/.tmp/
+__pycache__/
+.vs/
+*.user

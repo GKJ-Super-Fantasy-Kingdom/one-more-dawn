@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using SuperFantasyKingdom;
 using SuperFantasyKingdom.Spawner;
@@ -31,7 +32,7 @@ namespace OneMoreDawn
             if (__0 != clock.CurrentDay() || !ExtendedDay.Weekly(__0))
                 return true;
             var state = ExtendedDay.Get(clock);
-            state.Bosses ??= new BossSequence<Boss>(Progression.WeeklyBosses(__0));
+            state.Bosses ??= new BossSequence<Boss>(Settings.BossCount(__0));
             return state.Bosses.TryBegin();
         }
 
@@ -43,6 +44,17 @@ namespace OneMoreDawn
             if (ExtendedDay.Weekly(day))
                 __0 = Progression.BossTier((day - 1) / 7, ExtendedDay.Current.Bosses.Finished);
         }
+
+        [HarmonyPatch(typeof(BossSpawner), "SpawnBoss", typeof(int))]
+        [HarmonyTranspiler]
+        private static IEnumerable<CodeInstruction> TuneNativeBossLevel(IEnumerable<CodeInstruction> code) =>
+            NativeIL.ReplaceCall(code, AccessTools.Method(typeof(Entity), nameof(Entity.Init), new[] { typeof(int), typeof(bool) }),
+                AccessTools.Method(typeof(Bosses), nameof(InitializeBoss)));
+
+        private static void InitializeBoss(Entity boss, int level, bool exists) =>
+            boss.Init(ExtendedDay.Weekly(ExtendedDay.Today)
+                ? Progression.AdjustBossLevel(level, Settings.BossLevelOffset)
+                : level, exists);
 
         [HarmonyPatch(typeof(BossSpawner), nameof(BossSpawner.GetBoss), typeof(int))]
         [HarmonyPrefix]
@@ -70,8 +82,20 @@ namespace OneMoreDawn
             {
                 var sequence = ExtendedDay.Current.Bosses;
                 sequence.Spawned(__0);
-                Plugin.Log.LogInfo($"Day {day}: boss {sequence.Finished + 1}/{Progression.WeeklyBosses(day)} is {__0.GetEntityIdentifier()}.");
+                Plugin.Log.LogInfo($"Day {day}: boss {sequence.Finished + 1}/{sequence.Total} is {__0.GetEntityIdentifier()}.");
             }
+        }
+
+        [HarmonyPatch(typeof(BossSpawner), "End", new Type[0])]
+        [HarmonyPostfix]
+        private static void StartReinforcementsAfterIntro(Boss ___m_Boss)
+        {
+            if (Settings.ReinforcementsPercent == 0 || !ExtendedDay.Weekly(ExtendedDay.Today) ||
+                GameManager.Instance.IsGameOver())
+                return;
+            var state = ExtendedDay.Current;
+            if (state?.Bosses?.TryStartReinforcements(___m_Boss) == true)
+                Waves.StartBossReinforcements(state);
         }
 
         [HarmonyPatch(typeof(CombatManager), nameof(CombatManager.BossDeath), typeof(Boss))]
@@ -122,7 +146,8 @@ namespace OneMoreDawn
         private static void StartNextBoss(DaytimeManager __instance)
         {
             int day = __instance.CurrentDay();
-            if (!ExtendedDay.Weekly(day) || ExtendedDay.Find(__instance)?.Bosses?.Ready != true ||
+            var sequence = ExtendedDay.Find(__instance)?.Bosses;
+            if (!ExtendedDay.Weekly(day) || sequence?.Ready != true || Waves.HasBossReinforcements(sequence) ||
                 GameManager.Instance.IsGameOver() || WorldManager.Instance.HasChestToCollect() ||
                 CombatManager.Instance.CurrentMonstersAmount() > 0 || BossSpawner.Instance.IsBossDying() ||
                 BossSpawner.Instance.IsInAnimation() || !(__instance.IsDay() || __instance.IsSunset() || __instance.IsEvening()))

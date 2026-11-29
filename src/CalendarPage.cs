@@ -6,6 +6,14 @@ namespace OneMoreDawn
 
         internal static int FirstDay(int today) => today - (today - 1) % Length;
 
+        internal static int LastDay(int first) => (int)System.Math.Min((long)first + Length - 1, int.MaxValue);
+
+        internal static int Shift(int first, int direction)
+        {
+            long target = (long)first + Length * direction;
+            return target >= 1 && target <= int.MaxValue ? (int)target : first;
+        }
+
         internal static int DayForCell(int today, int cell)
         {
             if (cell < 1 || cell > Length)

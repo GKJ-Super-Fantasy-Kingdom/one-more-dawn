@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace OneMoreDawn
 {
-    [BepInPlugin(Id, "One More Dawn", "0.1.1")]
+    [BepInPlugin(Id, "One More Dawn", "0.1.5")]
     [BepInDependency("sfk.visitorcalendar", BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class Plugin : BaseUnityPlugin
     {
@@ -36,6 +36,7 @@ namespace OneMoreDawn
                 }
                 Native.Bind();
                 BossChests.Bind();
+                Settings.Bind(Config);
                 Log = Logger;
                 patches = new Harmony(Id);
                 patches.PatchAll(typeof(Plugin).Assembly);
@@ -63,15 +64,23 @@ namespace OneMoreDawn
         internal static FieldInfo Overtime;
         internal static FieldInfo OraclePositions;
         internal static MethodInfo StartBoss;
+        internal static MethodInfo SetWaveQuota;
 
         internal static void Bind()
         {
             Remaining = Field<MonsterSpawner, int>("m_MonstersToSpawn");
             Overtime = Field<DaytimeManager, bool>("m_Overtime");
             OraclePositions = Field<Oracle, Vector3[]>("positions");
-            StartBoss = typeof(BossSpawner).GetMethod("OnDayStart", PrivateInstance, null, new[] { typeof(int) }, null);
-            if (StartBoss?.ReturnType != typeof(void))
-                throw new InvalidOperationException("Expected BossSpawner.OnDayStart(int).");
+            StartBoss = VoidMethod<BossSpawner>("OnDayStart", typeof(int));
+            SetWaveQuota = VoidMethod<MonsterSpawner>("SetMonstersToSpawn");
+        }
+
+        private static MethodInfo VoidMethod<Owner>(string name, params Type[] arguments)
+        {
+            var method = typeof(Owner).GetMethod(name, PrivateInstance, null, arguments, null);
+            if (method?.ReturnType != typeof(void))
+                throw new InvalidOperationException($"Unexpected method {typeof(Owner).Name}.{name}.");
+            return method;
         }
 
         private static FieldInfo Field<Owner, Value>(string name)

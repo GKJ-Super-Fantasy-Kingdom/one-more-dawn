@@ -11,6 +11,7 @@ namespace OneMoreDawn
         internal bool HordeStopped;
         internal bool CombatEnded;
         internal bool SettlementStarted;
+        internal bool PreparingBossWave;
 
         internal static bool Campaign =>
             MainManager.Instance != null && !MainManager.Instance.IsChallenge() &&
@@ -38,12 +39,13 @@ namespace OneMoreDawn
         internal static bool Pending(DaytimeManager clock)
         {
             int day = clock.CurrentDay();
-            if (Find(clock)?.Bosses is BossSequence<Boss> sequence)
-                return !sequence.Complete;
+            var sequence = Find(clock)?.Bosses;
+            if (sequence != null && !sequence.Complete)
+                return true;
             if (!Later(day))
                 return false;
             if (Weekly(day))
-                return true;
+                return sequence == null || Waves.HasBossReinforcements(sequence);
 
             var wave = MonsterSpawner.Instance;
             return wave && wave.GetMonstersToSpawn() > 0;

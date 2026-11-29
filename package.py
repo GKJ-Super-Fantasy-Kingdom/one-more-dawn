@@ -1,5 +1,6 @@
-"""Build a local Thunderstore import ZIP from the Release output."""
+"""Build a Thunderstore import ZIP from a Release build or a tested DLL."""
 
+from argparse import ArgumentParser
 import json
 import subprocess
 from pathlib import Path
@@ -10,6 +11,11 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from PIL import Image
 
 root = Path(__file__).resolve().parent
+parser = ArgumentParser(description=__doc__)
+parser.add_argument("--dll", type=Path, help="Reuse a verified OneMoreDawn.dll.")
+parser.add_argument("--output-dir", type=Path, default=root / "dist")
+args = parser.parse_args()
+
 project = root / "OneMoreDawn.csproj"
 listing = root / "thunderstore"
 manifest = json.loads((listing / "manifest.json").read_text(encoding="utf-8"))
@@ -24,15 +30,24 @@ with Image.open(listing / "icon.png") as icon:
         raise ValueError("Expected a 256-by-256 PNG package icon.")
     icon.load()
 
-subprocess.run(["dotnet", "build", str(project), "-c", "Release"], cwd=root, check=True)
+if args.dll is None:
+    subprocess.run(["dotnet", "build", str(project), "-c", "Release"], cwd=root, check=True)
+    dll = root / "bin" / "Release" / framework / "OneMoreDawn.dll"
+else:
+    dll = args.dll.resolve(strict=True)
+    if dll.name != "OneMoreDawn.dll":
+        parser.error("--dll must identify OneMoreDawn.dll")
+
 inputs = {
     "manifest.json": listing / "manifest.json",
     "icon.png": listing / "icon.png",
-    "README.md": root / "README.md",
-    "plugins/OneMoreDawn.dll": root / "bin" / "Release" / framework / "OneMoreDawn.dll",
+    "README.md": root / "thunderstore/README.md",
+    "CHANGELOG.md": root / "CHANGELOG.md",
+    "LICENSE": root / "LICENSE",
+    "plugins/OneMoreDawn.dll": dll,
 }
-dist = root / "dist"
-dist.mkdir(exist_ok=True)
+dist = args.output_dir
+dist.mkdir(parents=True, exist_ok=True)
 output = dist / f"{project.stem}-{version}.zip"
 with TemporaryDirectory(dir=dist) as temp:
     staging = Path(temp) / output.name
