@@ -1,20 +1,23 @@
-# Current Release
+# Current release
 
-Package `OneMoreDawn` version `0.1.5` for Super Fantasy Kingdom `0.8.070` (Steam build `26958097`).
+- Status — Local package verified.
+- Package — OneMoreDawn 0.1.6
+- Game — Super Fantasy Kingdom 0.8.071
+- ZIP filename — OneMoreDawn-0.1.6.zip
+- ZIP SHA-256 — a7d1bd2d2dc59c1d38480b4925eba10da0e3a68973d73522407a64ae8be07f94
+- DLL SHA-256 — 5ac201f1296cabcec308eaef459059bcfc7261ea2b8f427cbbb2de5479b6f93d
+- Verified on — 2026-12-01
+- Evidence scope — Installed game checks, package verification and managed-code equivalence with the live-tested candidate.
 
-## Build and Package Inputs
+## Build and package inputs
 
-- C# project and checks. [OneMoreDawn.csproj](../../OneMoreDawn.csproj) · [tests](../../tests)
-- Package manifest, icon, and recipe. [thunderstore/manifest.json](../../thunderstore/manifest.json) · [thunderstore/icon.png](../../thunderstore/icon.png) · [package.py](../../package.py)
-- Packaged player guide and release notes. [thunderstore/README.md](../../thunderstore/README.md) · [CHANGELOG.md](../../CHANGELOG.md)
-- Code license. [LICENSE](../../LICENSE)
-- Selected in-game screenshots. [docs/screenshots/current](../screenshots/current)
+- [Build project](../../OneMoreDawn.csproj), [package recipe](../../package.py), [manifest](../../thunderstore/manifest.json), [player guide](../../thunderstore/README.md), and [icon](../../thunderstore/icon.png).
+- Source revision 31f8a64dbd37f7249550b73752280f3b58922fea. The package was built from an isolated clean revision against Steam build 27039786 and the BepInEx 5 loader.
 
-## Release Record
+## Verification
 
-- Release destinations are the public GitHub repository `GKJ-Super-Fantasy-Kingdom/one-more-dawn`, source tag `v0.1.5`, and the Thunderstore listing `GKJ/OneMoreDawn` in Super Fantasy Kingdom → Mods.
-- MIT covers the mod code. The package icon and game artwork retain their respective ownership.
-- The local candidate contains the copper-framed icon, the code license, and the exact gameplay DLL used in the 0.1.5 playtest. Candidate ZIP SHA-256 `8f531f30e1f77693ef347192ec94a7ebcf1d0a71b09b5bf72869c2ffefc09cd7`. Packaged DLL SHA-256 `fbc37b09bbb6d8163c3786aece3f7cfb0763ba873559c13d4b4efa1631e96083`.
-- The isolated source build, progression fixtures, native binding checks, missing-input diagnostic, README check, and exact ZIP member verification passed. The rebuilt DLL's IL matches the tested DLL after removing disassembler header comments.
-- The 0.1.5 Human playtest confirmed two separate 231-enemy reinforcement waves on Day 35 at Curse 3 with no Bonfires, followed by a fresh Continue and a 474-enemy Day 36 wave.
-- Nine raw 0.1.5 Human screenshots from an upgraded kingdom cover Day 29, Day 30, both Day 35 bosses, and the Day 36 wave. The three approved public images show Day 30 dawn, the Day 30 calendar at 1.5×, and Magister on Day 35. Capture receipts identify the exact DLL carried by the ZIP.
+- Checked manifest, plugin name and version, archive member inventory, icon, README and license bytes.
+- Compared the release DLL with the candidate. Managed signatures, method bodies, exception handlers, dependency references, and embedded resources matched after allowing for version metadata.
+- The prior-version DLL passed the native Ultimate Boss, tavern and Day 30 morning checkpoint on a copied Human campaign.
+
+- In-game screenshots [day30-dawn-game-071-1x](../../docs/screenshots/current/day30-dawn-game-071-1x.png).
