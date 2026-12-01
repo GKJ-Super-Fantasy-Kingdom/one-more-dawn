@@ -1,7 +1,5 @@
 using System;
-using System.IO;
 using System.Reflection;
-using System.Security.Cryptography;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -12,28 +10,27 @@ using UnityEngine;
 
 namespace OneMoreDawn
 {
-    [BepInPlugin(Id, "One More Dawn", "0.1.5")]
+    [BepInPlugin(Id, "One More Dawn", "0.1.6")]
     [BepInDependency("sfk.visitorcalendar", BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class Plugin : BaseUnityPlugin
     {
         internal const string Id = "gkj.onemoredawn";
-        private const string Build = "0.8.070";
-        private const string AssemblyHash = "B17E8A5530632393B24F582350366ED55475F34FFB197B0B394EA179480354C5";
         private Harmony patches;
         internal static ManualLogSource Log { get; private set; }
 
         private void Awake()
         {
+            const string testedGameVersion = "0.8.071";
+            var runningGameVersion = UnityEngine.Application.version;
+            if (!System.Version.TryParse(runningGameVersion, out var gameVersion) ||
+                gameVersion > new System.Version(testedGameVersion))
+            {
+                Logger.LogWarning($"Super Fantasy Kingdom {runningGameVersion} is untested for this mod. " +
+                    $"Last tested on {testedGameVersion}. If you encounter an issue while playing with this mod, report it at https://github.com/GKJ-Super-Fantasy-Kingdom/one-more-dawn/issues");
+            }
+
             try
             {
-                using var native = File.OpenRead(typeof(DaytimeManager).Assembly.Location);
-                using var sha = SHA256.Create();
-                string observedHash = BitConverter.ToString(sha.ComputeHash(native)).Replace("-", "");
-                if (Application.version != Build || observedHash != AssemblyHash)
-                {
-                    Logger.LogWarning($"One More Dawn supports the verified {Build} game assembly. Hooks are inactive for {Application.version} ({observedHash}).");
-                    return;
-                }
                 Native.Bind();
                 BossChests.Bind();
                 Settings.Bind(Config);
@@ -41,7 +38,7 @@ namespace OneMoreDawn
                 patches = new Harmony(Id);
                 patches.PatchAll(typeof(Plugin).Assembly);
                 Calendar.BindVisitorCalendar(patches);
-                Logger.LogInfo($"One More Dawn active on {Build}.");
+                Logger.LogInfo($"One More Dawn active on {runningGameVersion}.");
             }
             catch (Exception error)
             {

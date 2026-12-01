@@ -38,9 +38,25 @@ With reinforcements enabled, a three-boss night at 50% gives each boss its own h
 
 Use the game's normal tavern and dawn checkpoints with the mod enabled. The checkpoint stores the day, run identity, and earned resources in the game's format. Reopening a completed tavern checkpoint advances into the next dawn. Native rules for quitting or retrying a battle still apply.
 
+## Screenshots
+
+![Human kingdom on Day 30 after the Ultimate Boss and tavern](https://raw.githubusercontent.com/GKJ-Super-Fantasy-Kingdom/one-more-dawn/b4eb6f1a99a448d5e567b3680bab4d295a0fe723/docs/screenshots/current/day30-dawn-game-071-1x.png)
+
+![Upgraded Human capital, siege defenses, and level-10 army on Day 30](https://raw.githubusercontent.com/GKJ-Super-Fantasy-Kingdom/one-more-dawn/v0.1.5/docs/screenshots/current/day30-dawn-1x.png)
+
+The Human kingdom at dawn on Day 30.
+
+![Day 30 highlighted on the extended calendar with Previous and Next available](https://raw.githubusercontent.com/GKJ-Super-Fantasy-Kingdom/one-more-dawn/v0.1.5/docs/screenshots/current/day30-calendar-1p5x.png)
+
+The Day 30 calendar opens to the current date at 1.5× UI scale.
+
+![The Human army fighting Magister, the second boss on Day 35](https://raw.githubusercontent.com/GKJ-Super-Fantasy-Kingdom/one-more-dawn/v0.1.5/docs/screenshots/current/day35-boss-2-reinforcements-1x.png)
+
+Magister arrives as the second Day 35 boss with its own reinforcement wave.
+
 ## Compatibility
 
-- Built for Super Fantasy Kingdom 0.8.070, Steam build 26958097. Calendar paging works with the built-in calendar.
+- Supports Super Fantasy Kingdom 0.8.071. Calendar paging works with the built-in calendar.
 - With [Visitor Calendar](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/VisitorCalendar/) 0.1.5 or later, each page refreshes the visitor portraits and delivery markers for its dates. Version 0.1.4 can show appointments on the current page.
 - [Nights of Terror](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/NightsOfTerror/) can add its own midnight group on ordinary extended nights. Mini-Boss Waves retains its original campaign schedule.
 

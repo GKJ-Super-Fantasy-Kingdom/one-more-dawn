@@ -2,7 +2,7 @@
 
 Defeat the Ultimate Boss on Day 29 to stop the horde. The enemies already on the field still have to be cleared. After the boss's native cutscene and loot, take the usual tavern route to Day 30. Human and Undead campaigns use the same rule. The native Glory requirement for the Ultimate Boss still applies.
 
-**Version 0.1.5** for Super Fantasy Kingdom 0.8.070.
+**Version 0.1.6** for Super Fantasy Kingdom 0.8.071.
 
 ## Installation
 
@@ -48,11 +48,15 @@ Use the game's normal tavern and dawn checkpoints with the mod enabled. The chec
 
 ## Compatibility
 
+This release was checked in the combined Human and Undead lineup on Super Fantasy Kingdom **0.8.071** (Steam build 27039786).
+
 - Built for Super Fantasy Kingdom 0.8.070, Steam build 26958097. Calendar paging works with the built-in calendar.
 - With [Visitor Calendar](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/VisitorCalendar/) 0.1.5 or later, each page refreshes the visitor portraits and delivery markers for its dates. Version 0.1.4 can show appointments on the current page.
 - [Nights of Terror](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/NightsOfTerror/) can add its own midnight group on ordinary extended nights. Mini-Boss Waves retains its original campaign schedule.
 
 ## Screenshots
+
+![Human kingdom on Day 30 after the Ultimate Boss and tavern](docs/screenshots/current/day30-dawn-game-071-1x.png)
 
 ![Upgraded Human capital, siege defenses, and level-10 army on Day 30](docs/screenshots/current/day30-dawn-1x.png)
 

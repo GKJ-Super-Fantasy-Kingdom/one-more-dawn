@@ -6,9 +6,12 @@ $ErrorActionPreference = 'Stop'
 if (!$GameDir) { throw 'Set GameDir or pass -GameDir to select the Super Fantasy Kingdom installation.' }
 if (!$ProfileDir) { throw 'Set ProfileDir or pass -ProfileDir to select the BepInEx profile root.' }
 $assembly = Join-Path $GameDir 'Super Fantasy Kingdom_Data/Managed/Assembly-CSharp.dll'
-$expected = 'B17E8A5530632393B24F582350366ED55475F34FFB197B0B394EA179480354C5'
-if ((Get-FileHash -LiteralPath $assembly).Hash -ne $expected) {
-    throw 'The installed game assembly differs from the verified 0.8.070 build.'
+$auditedAssemblyHashes = @(
+    'B17E8A5530632393B24F582350366ED55475F34FFB197B0B394EA179480354C5' # 0.8.070
+    'C650C3AEF9D69B6D8836F6CFFC32EFF3ACDD42F9E681D0135CE415F88C94E3C2' # 0.8.071
+)
+if ((Get-FileHash -LiteralPath $assembly).Hash -notin $auditedAssemblyHashes) {
+    throw 'The installed game assembly differs from the audited 0.8.070 and 0.8.071 builds.'
 }
 
 Add-Type -Path (Join-Path $ProfileDir 'BepInEx/core/Mono.Cecil.dll')
